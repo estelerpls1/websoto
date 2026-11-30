@@ -99,6 +99,73 @@ class ManualPaymentTest extends TestCase
         Event::assertNotDispatched(NewOrderReceived::class);
     }
 
+    public function test_kasir_can_cancel_unpaid_order(): void
+    {
+        Event::fake([OrderStatusUpdated::class]);
+        [$table] = $this->fixture();
+        $order = Order::create([
+            'table_id' => $table->id,
+            'order_number' => 'A-001',
+            'status' => 'pending',
+            'payment_status' => 'unpaid',
+            'payment_method' => 'qris',
+            'total_amount' => 20000,
+        ]);
+        $cashier = User::factory()->create(['role' => 'cashier']);
+
+        $this->actingAs($cashier)
+            ->get(route('kasir.orders'))
+            ->assertSee('A-001');
+
+        $this->post(route('kasir.orders.cancel', $order))
+            ->assertRedirect();
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame('failed', $order->fresh()->payment_status);
+        $this->get(route('menu.order.status', [$table->slug, $order->order_number]))
+            ->assertSee('Pesanan Dibatalkan');
+        Event::assertDispatched(OrderStatusUpdated::class);
+    }
+
+    public function test_kasir_cannot_cancel_paid_order(): void
+    {
+        [$table] = $this->fixture();
+        $order = Order::create([
+            'table_id' => $table->id,
+            'order_number' => 'A-002',
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'payment_method' => 'cash',
+            'total_amount' => 20000,
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'cashier']))
+            ->post(route('kasir.orders.cancel', $order))
+            ->assertRedirect();
+
+        $this->assertSame('completed', $order->fresh()->status);
+        $this->assertSame('paid', $order->fresh()->payment_status);
+    }
+
+    public function test_cancelled_order_cannot_be_marked_paid(): void
+    {
+        [$table] = $this->fixture();
+        $order = Order::create([
+            'table_id' => $table->id,
+            'order_number' => 'A-003',
+            'status' => 'cancelled',
+            'payment_status' => 'failed',
+            'payment_method' => 'cash',
+            'total_amount' => 20000,
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'cashier']))
+            ->post(route('kasir.orders.mark-paid', $order))
+            ->assertRedirect();
+
+        $this->assertSame('failed', $order->fresh()->payment_status);
+    }
+
     private function fixture(): array
     {
         $table = Table::create([

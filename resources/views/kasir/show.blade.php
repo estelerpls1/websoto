@@ -78,11 +78,19 @@
                     &larr; Kembali
                 </a>
                 <div class="flex items-center gap-2">
-                    @if ($order->payment_status !== 'paid')
+                    @if ($order->payment_status !== 'paid' && $order->status !== 'cancelled')
                         <form action="{{ route('kasir.orders.mark-paid', $order) }}" method="POST">
                             @csrf
                             <button class="text-sm px-4 py-2 rounded-lg font-semibold border-2 border-green-500 text-green-600 hover:bg-green-50 transition-all">
                                 Tandai Lunas
+                            </button>
+                        </form>
+                    @endif
+                    @if ($order->payment_status !== 'paid' && ! in_array($order->status, ['cancelled', 'completed']))
+                        <form action="{{ route('kasir.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan #{{ $order->order_number }}?')">
+                            @csrf
+                            <button class="text-sm px-4 py-2 rounded-lg font-semibold border-2 border-red-300 text-red-600 hover:bg-red-50 transition-all">
+                                Batalkan
                             </button>
                         </form>
                     @endif

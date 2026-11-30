@@ -13,10 +13,6 @@ class KasirOrderController extends Controller
     {
         $orders = Order::with(['table', 'items.menuItem'])
             ->whereDate('created_at', today())
-            ->where(function ($q) {
-                $q->where('payment_method', '!=', 'qris')
-                  ->orWhere('payment_status', '!=', 'unpaid');
-            })
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -33,8 +29,12 @@ class KasirOrderController extends Controller
     public function updateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,confirmed,processing,ready,completed,cancelled',
+            'status' => 'required|in:pending,confirmed,processing,ready,completed',
         ]);
+
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Pesanan sudah dibatalkan.');
+        }
 
         $data = ['status' => $validated['status']];
 
@@ -50,8 +50,28 @@ class KasirOrderController extends Controller
         return back()->with('success', 'Status order berhasil diperbarui.');
     }
 
+    public function cancel(Order $order)
+    {
+        if ($order->payment_status === 'paid' || in_array($order->status, ['cancelled', 'completed'])) {
+            return back()->with('error', 'Pesanan ini tidak bisa dibatalkan.');
+        }
+
+        $order->update([
+            'status' => 'cancelled',
+            'payment_status' => 'failed',
+        ]);
+
+        broadcast(new OrderStatusUpdated($order));
+
+        return back()->with('success', 'Pesanan #'.$order->order_number.' berhasil dibatalkan.');
+    }
+
     public function markPaid(Order $order)
     {
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Pesanan sudah dibatalkan.');
+        }
+
         $data = ['payment_status' => 'paid'];
 
         if ($order->payment_method === 'cash') {

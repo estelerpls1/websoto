@@ -49,24 +49,29 @@
     {{-- Status icon --}}
     @php
         $isQris = $order->payment_method === 'qris';
+        $isCancelled = $order->status === 'cancelled';
         $isUnpaidQris = $isQris && $order->payment_status === 'unpaid';
         $isPendingQris = $isQris && $order->payment_status === 'pending';
         $awaitingQris = $isUnpaidQris || $isPendingQris;
     @endphp
     <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
         @if($awaitingQris) background:#FEF3C7;
+        @elseif($isCancelled) background:#FEE2E2;
         @elseif($order->status === 'ready' || $order->status === 'completed') background:#D1FAE5;
         @elseif($order->status === 'processing') background:#DBEAFE;
         @else background:#FEF3C7;
         @endif">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             @if($awaitingQris) stroke="#6D4C41"
+            @elseif($isCancelled) stroke="#991B1B"
             @elseif($order->status === 'ready' || $order->status === 'completed') stroke="#065F46"
             @elseif($order->status === 'processing') stroke="#1E40AF"
             @else stroke="#6D4C41"
             @endif>
             @if($awaitingQris)
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            @elseif($isCancelled)
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             @elseif($order->status === 'ready' || $order->status === 'completed')
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             @elseif($order->status === 'processing')
@@ -87,6 +92,7 @@
         @elseif($order->status === 'processing') Sedang Dimasak...
         @elseif($order->status === 'ready')      Pesanan Siap Diambil!
         @elseif($order->status === 'completed')  Selesai! Terima Kasih
+        @elseif($isCancelled)                     Pesanan Dibatalkan
         @else                                     Pesanan Masuk!
         @endif
     </div>
@@ -98,7 +104,7 @@
         <div style="font-size:34px;font-weight:900;color:#FF8C42;">#{{ $order->order_number }}</div>
     </div>
 
-    @unless($awaitingQris)
+    @unless($awaitingQris || $isCancelled)
     {{-- Step Tracker --}}
     @php
         $steps = [
@@ -165,6 +171,8 @@
             <span> — Menunggu konfirmasi kasir</span>
         @elseif($isUnpaidQris)
             <span> — Belum dikonfirmasi</span>
+        @elseif($isCancelled)
+            <span> — Dibatalkan</span>
         @else
             <span> — Bayar ke kasir</span>
         @endif

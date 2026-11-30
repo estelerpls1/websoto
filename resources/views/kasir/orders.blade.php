@@ -429,6 +429,10 @@
                             </span>
                         </div>
                         ${statusActions[order.status] || ''}
+                        ${order.payment_status !== 'paid' && !['cancelled', 'completed'].includes(order.status) ? `<form action="/kasir/orders/${order.id}/cancel" method="POST" class="mt-1" onsubmit="return confirm('Batalkan pesanan #${order.order_number}?')">
+                            @csrf
+                            <button class="w-full text-xs py-2.5 min-h-[44px] rounded-lg font-semibold border border-red-300 text-red-600 hover:bg-red-50 transition-all">Batalkan</button>
+                        </form>` : ''}
                         <a href="/kasir/orders/${order.id}" class="block text-center text-xs text-[#FF8C42] mt-1.5 font-medium hover:underline">Lihat Detail →</a>
                     </div>`;
                 },

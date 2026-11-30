@@ -52,11 +52,19 @@
             </button>
         </form>
     @endif
-    @if ($order->payment_status !== 'paid')
+    @if ($order->payment_status !== 'paid' && $order->status !== 'cancelled')
         <form action="{{ route('kasir.orders.mark-paid', $order) }}" method="POST" class="mt-1">
             @csrf
             <button class="w-full text-xs py-2.5 min-h-[44px] rounded-lg font-semibold border border-green-400 text-green-600 hover:bg-green-50 transition-all">
                 Tandai Lunas
+            </button>
+        </form>
+    @endif
+    @if ($order->payment_status !== 'paid' && ! in_array($order->status, ['cancelled', 'completed']))
+        <form action="{{ route('kasir.orders.cancel', $order) }}" method="POST" class="mt-1" onsubmit="return confirm('Batalkan pesanan #{{ $order->order_number }}?')">
+            @csrf
+            <button class="w-full text-xs py-2.5 min-h-[44px] rounded-lg font-semibold border border-red-300 text-red-600 hover:bg-red-50 transition-all">
+                Batalkan
             </button>
         </form>
     @endif

@@ -32,6 +32,7 @@ Route::prefix('menu/{table:slug}')->name('menu.')->group(function () {
 Route::middleware(['auth', 'role:cashier,admin'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/orders', [KasirOrderController::class, 'index'])->name('orders');
     Route::patch('/orders/{order}/status', [KasirOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{order}/cancel', [KasirOrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order}/mark-paid', [KasirOrderController::class, 'markPaid'])->name('orders.mark-paid');
     Route::get('/orders/{order}', [KasirOrderController::class, 'show'])->name('orders.show');
 });
