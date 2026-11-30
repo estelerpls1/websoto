@@ -10,9 +10,7 @@ class Order extends Model
 {
     protected $fillable = [
         'table_id', 'order_number', 'status', 'payment_status',
-        'payment_method', 'payment_token', 'midtrans_order_id',
-        'transaction_id', 'payment_type', 'transaction_time',
-        'subtotal', 'total_amount', 'notes',
+        'payment_method', 'payment_proof_path', 'subtotal', 'total_amount', 'notes',
     ];
 
     protected function casts(): array

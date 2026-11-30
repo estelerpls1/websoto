@@ -15,6 +15,7 @@ class ExpireStaleOrders extends Command
     public function handle(): int
     {
         $count = Order::whereNotIn('status', ['completed', 'cancelled'])
+            ->where('payment_method', 'qris')
             ->where('payment_status', 'unpaid')
             ->where('created_at', '<', now()->subMinutes(30))
             ->limit(50)

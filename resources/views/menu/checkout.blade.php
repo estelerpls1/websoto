@@ -7,7 +7,6 @@
     <title>Checkout - {{ setting('nama_warung') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="{{ config('midtrans.snap_url') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
     @vite(['resources/css/app.css'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"></script>
     <style>
@@ -59,9 +58,9 @@
         <div style="background:#FFF3E0;border:1.5px solid #FF8C42;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:16px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div style="flex:1;font-size:13px;color:#1F2937;">
-                <strong>Pesanan sebelumnya belum dibayar!</strong>
+                <strong>Ada pesanan QRIS sebelumnya.</strong>
                 <a href="{{ route('menu.order.status', [$table->slug, $unpaidOrder->order_number]) }}" style="color:#FF8C42;font-weight:700;text-decoration:underline;display:block;margin-top:2px;">
-                    Bayar pesanan #{{ $unpaidOrder->order_number }}
+                    Cek pesanan #{{ $unpaidOrder->order_number }}
                 </a>
             </div>
         </div>
@@ -160,7 +159,7 @@
                 loading: false,
                 error: '',
                 paymentMethods: [
-                    { value: 'qris', label: 'QRIS', desc: 'GoPay, OVO, DANA, dll', color: '#E8F5E9', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#6D4C41"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 12l3 3 7-7" stroke="white" stroke-width="2.5" fill="none"/></svg>' },
+                    { value: 'qris', label: 'QRIS', desc: 'Scan QR, lalu konfirmasi ke kasir', color: '#E8F5E9', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#6D4C41"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 12l3 3 7-7" stroke="white" stroke-width="2.5" fill="none"/></svg>' },
 
                     { value: 'cash', label: 'Tunai', desc: 'Bayar di meja kasir', color: '#FFF3E0', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#6D4C41"><rect x="2" y="6" width="20" height="12" rx="2" fill="#FF8C42"/><circle cx="12" cy="12" r="4" fill="white"/></svg>' },
                 ],
@@ -222,21 +221,7 @@
 
                         sessionStorage.removeItem('cart_' + '{{ $table->slug }}');
 
-                        if (data.snap_token) {
-                            window.snap.pay(data.snap_token, {
-                                onSuccess: function() {
-                                    window.location.href = '{{ route('menu.order.status', [$table->slug, '']) }}' + data.order_number;
-                                },
-                                onPending: function() {
-                                    window.location.href = '{{ route('menu.order.status', [$table->slug, '']) }}' + data.order_number;
-                                },
-                                onClose: function() {
-                                    window.location.href = '{{ route('menu.order.status', [$table->slug, '']) }}' + data.order_number;
-                                }
-                            });
-                        } else {
-                            window.location.href = data.redirect;
-                        }
+                        window.location.href = data.redirect;
                     } catch(e) {
                         this.error = 'Koneksi error. Silakan coba lagi.';
                         this.loading = false;

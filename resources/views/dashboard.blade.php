@@ -12,11 +12,10 @@
     // Payment method colors/icons
     $paymentMeta = [
         'qris' => ['color' => '#FF8C42'],
-        'bank_transfer' => ['color' => '#3B82F6'],
         'cash' => ['color' => '#F59E0B'],
     ];
     $paymentLabels = [
-        'qris' => 'QRIS', 'bank_transfer' => 'Transfer', 'cash' => 'Tunai',
+        'qris' => 'QRIS', 'cash' => 'Tunai',
     ];
 @endphp
 

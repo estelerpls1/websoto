@@ -30,7 +30,7 @@
         <span class="font-bold text-sm text-gray-900">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
                         <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full {{ $order->payment_status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ $order->payment_status === 'paid' ? 'bg-green-500' : 'bg-yellow-500' }}"></span>
-                            {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum Bayar' }}
+                            {{ $order->payment_status === 'paid' ? 'Lunas' : ($order->payment_status === 'pending' ? 'Menunggu verifikasi' : 'Belum Bayar') }}
                         </span>
     </div>
     @php

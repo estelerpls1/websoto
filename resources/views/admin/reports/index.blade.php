@@ -105,7 +105,7 @@
                             <tr class="hover:bg-gray-50/50 transition-colors">
                                 <td class="px-6 py-3.5">
                                     <span class="inline-flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full {{ $pb->payment_method === 'qris' ? 'bg-[#FF8C42]' : ($pb->payment_method === 'bank_transfer' ? 'bg-blue-500' : 'bg-yellow-500') }}"></span>
+                                        <span class="w-2 h-2 rounded-full {{ $pb->payment_method === 'qris' ? 'bg-[#FF8C42]' : 'bg-yellow-500' }}"></span>
                                         {{ $paymentLabels[$pb->payment_method] ?? ucfirst($pb->payment_method) }}
                                     </span>
                                 </td>

@@ -28,6 +28,7 @@ class SettingsController extends Controller
             'jam_operasional' => 'nullable|string|max:100',
             'nomor_wa' => 'nullable|string|max:20',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'qris_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         foreach (['nama_warung', 'deskripsi', 'alamat', 'penerimaan_pesanan', 'kontak_arl', 'kontak_ssb', 'jam_operasional', 'nomor_wa'] as $key) {
@@ -38,20 +39,28 @@ class SettingsController extends Controller
             settingRefresh($key);
         }
 
-        if ($request->hasFile('logo')) {
-            $cloudinary = app(CloudinaryService::class);
-            $url = $cloudinary->upload($request->file('logo'), 'websoto/settings');
-
-            $old = Setting::where('key', 'logo')->value('value');
-            if ($old && CloudinaryService::isCloudinaryUrl($old)) {
-                $cloudinary->delete($old);
-            }
-
-            Setting::updateOrCreate(['key' => 'logo'], ['value' => $url]);
-            settingRefresh('logo');
-        }
+        $this->uploadSettingImage($request, 'logo');
+        $this->uploadSettingImage($request, 'qris_image');
 
         return redirect()->route('admin.settings')->with('success', 'Pengaturan berhasil disimpan.');
+    }
+
+    private function uploadSettingImage(Request $request, string $key): void
+    {
+        if (!$request->hasFile($key)) {
+            return;
+        }
+
+        $cloudinary = app(CloudinaryService::class);
+        $url = $cloudinary->upload($request->file($key), 'websoto/settings');
+
+        $old = Setting::where('key', $key)->value('value');
+        if ($old && CloudinaryService::isCloudinaryUrl($old)) {
+            $cloudinary->delete($old);
+        }
+
+        Setting::updateOrCreate(['key' => $key], ['value' => $url]);
+        settingRefresh($key);
     }
 
     public function removeLogo()

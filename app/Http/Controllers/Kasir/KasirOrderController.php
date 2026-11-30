@@ -15,7 +15,7 @@ class KasirOrderController extends Controller
             ->whereDate('created_at', today())
             ->where(function ($q) {
                 $q->where('payment_method', '!=', 'qris')
-                  ->orWhere('payment_status', 'paid');
+                  ->orWhere('payment_status', '!=', 'unpaid');
             })
             ->orderBy('created_at', 'desc')
             ->get();
@@ -40,8 +40,6 @@ class KasirOrderController extends Controller
 
         if ($order->payment_method === 'cash' && $validated['status'] === 'confirmed') {
             $data['status'] = 'completed';
-            $data['payment_status'] = 'paid';
-        } elseif ($validated['status'] === 'confirmed' && $order->payment_status !== 'paid') {
             $data['payment_status'] = 'paid';
         }
 

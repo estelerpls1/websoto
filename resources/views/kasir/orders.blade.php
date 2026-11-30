@@ -396,7 +396,7 @@
 
                     const total = order.total_amount_formatted || 'Rp ' + (order.total_amount || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-                    const paymentLabel = order.payment_status === 'paid' ? 'Lunas' : 'Belum Bayar';
+                    const paymentLabel = order.payment_status === 'paid' ? 'Lunas' : (order.payment_status === 'pending' ? 'Menunggu verifikasi' : 'Belum Bayar');
                     const paymentClass = order.payment_status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
 
                     const isNew = order.status === 'pending' ? ' animate-pulse-border' : '';

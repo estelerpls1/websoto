@@ -79,9 +79,9 @@
         <div style="margin:8px 14px 0;background:#FFF3E0;border:1.5px solid #FF8C42;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div style="flex:1;font-size:13px;color:#1F2937;">
-                <strong>Pesanan belum dibayar!</strong>
+                <strong>Ada pesanan QRIS sebelumnya.</strong>
                 <a href="{{ route('menu.order.status', [$table->slug, $unpaidOrder->order_number]) }}" style="color:#FF8C42;font-weight:700;text-decoration:underline;display:block;margin-top:2px;">
-                    Bayar pesanan #{{ $unpaidOrder->order_number }}
+                    Cek pesanan #{{ $unpaidOrder->order_number }}
                 </a>
             </div>
         </div>

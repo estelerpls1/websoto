@@ -61,7 +61,6 @@ class ReportController extends Controller
 
         $paymentLabels = [
             'qris' => 'QRIS',
-            'bank_transfer' => 'Transfer Bank',
             'cash' => 'Tunai',
         ];
 
@@ -228,7 +227,6 @@ class ReportController extends Controller
 
         $paymentLabels = [
             'qris' => 'QRIS',
-            'bank_transfer' => 'Transfer Bank',
             'cash' => 'Tunai',
         ];
 

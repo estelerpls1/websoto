@@ -117,6 +117,30 @@
                         </div>
                     </div>
                 </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">QRIS Statis</label>
+                    <div class="flex items-start gap-4">
+                        <div class="w-24 h-24 rounded-xl border-2 border-dashed border-gray-200 overflow-hidden flex-shrink-0 bg-gray-50 flex items-center justify-center">
+                            @php $qrisPath = $settings['qris_image'] ?? null; @endphp
+                            @if ($qrisPath && \App\Services\CloudinaryService::isCloudinaryUrl($qrisPath))
+                                <img src="{{ \App\Services\CloudinaryService::getImageUrl($qrisPath) }}" alt="QRIS" class="w-full h-full object-cover">
+                            @else
+                                <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v4m0 8v4M4 12h4m8 0h4M6.34 6.34l2.83 2.83m5.66 5.66l2.83 2.83m0-11.32l-2.83 2.83m-5.66 5.66l-2.83 2.83"/>
+                                </svg>
+                            @endif
+                        </div>
+                        <div class="flex-1">
+                            <label class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors">
+                                Pilih Gambar QR
+                                <input type="file" name="qris_image" accept="image/*" class="hidden">
+                            </label>
+                            <p class="text-xs text-gray-400 mt-1.5">QR permanen warung. Format: JPEG, PNG, WebP. Maks 2MB</p>
+                            @error('qris_image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Footer --}}

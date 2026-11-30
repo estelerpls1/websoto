@@ -23,13 +23,8 @@
     </style>
 </head>
 <body>
-<div x-data="paymentWatcher()" x-init="init()" style="max-width:480px;margin:0 auto;padding:32px 20px;min-height:100vh;text-align:center;">
+<div style="max-width:480px;margin:0 auto;padding:32px 20px;min-height:100vh;text-align:center;">
 
-    @if(session('payment_error'))
-    <div style="background:#FCEBEB;border-radius:12px;padding:12px 16px;margin-bottom:20px;color:#A32D2D;font-size:13px;text-align:left;">
-        {{ session('payment_error') }}
-    </div>
-    @endif
     @if(session('success'))
     <div style="background:#D1FAE5;border-radius:12px;padding:12px 16px;margin-bottom:20px;color:#065F46;font-size:13px;text-align:left;">
         {{ session('success') }}
@@ -40,22 +35,37 @@
         {{ session('info') }}
     </div>
     @endif
+    @if(session('payment_error'))
+    <div style="background:#FEE2E2;border-radius:12px;padding:12px 16px;margin-bottom:20px;color:#991B1B;font-size:13px;text-align:left;">
+        {{ session('payment_error') }}
+    </div>
+    @endif
+    @error('payment_proof')
+    <div style="background:#FEE2E2;border-radius:12px;padding:12px 16px;margin-bottom:20px;color:#991B1B;font-size:13px;text-align:left;">
+        {{ $message }}
+    </div>
+    @enderror
 
     {{-- Status icon --}}
-    @php $isUnpaidQris = $order->payment_method === 'qris' && $order->payment_status === 'unpaid'; @endphp
+    @php
+        $isQris = $order->payment_method === 'qris';
+        $isUnpaidQris = $isQris && $order->payment_status === 'unpaid';
+        $isPendingQris = $isQris && $order->payment_status === 'pending';
+        $awaitingQris = $isUnpaidQris || $isPendingQris;
+    @endphp
     <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
-        @if($isUnpaidQris) background:#FEF3C7;
+        @if($awaitingQris) background:#FEF3C7;
         @elseif($order->status === 'ready' || $order->status === 'completed') background:#D1FAE5;
         @elseif($order->status === 'processing') background:#DBEAFE;
         @else background:#FEF3C7;
         @endif">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            @if($isUnpaidQris) stroke="#6D4C41"
+            @if($awaitingQris) stroke="#6D4C41"
             @elseif($order->status === 'ready' || $order->status === 'completed') stroke="#065F46"
             @elseif($order->status === 'processing') stroke="#1E40AF"
             @else stroke="#6D4C41"
             @endif>
-            @if($isUnpaidQris)
+            @if($awaitingQris)
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
             @elseif($order->status === 'ready' || $order->status === 'completed')
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -68,8 +78,10 @@
     </div>
 
     <div style="font-size:22px;font-weight:800;color:#1F2937;">
-        @if($order->payment_method === 'qris' && $order->payment_status === 'unpaid')
+        @if($isUnpaidQris)
             Menunggu Pembayaran...
+        @elseif($isPendingQris)
+            Menunggu Konfirmasi Kasir...
         @elseif($order->status === 'pending')       Pesanan Diterima!
         @elseif($order->status === 'confirmed')  Pesanan Dikonfirmasi
         @elseif($order->status === 'processing') Sedang Dimasak...
@@ -86,7 +98,7 @@
         <div style="font-size:34px;font-weight:900;color:#FF8C42;">#{{ $order->order_number }}</div>
     </div>
 
-    @unless($isUnpaidQris)
+    @unless($awaitingQris)
     {{-- Step Tracker --}}
     @php
         $steps = [
@@ -145,40 +157,57 @@
         @endif
     </div>
 
-    {{-- Payment Info --}}
     <div style="background:#FFF3E0;border-radius:12px;padding:10px 16px;font-size:13px;color:#FF8C42;font-weight:600;margin-bottom:20px;">
-        @if($order->payment_method === 'qris') QRIS
-        @else Tunai
-        @endif
+        {{ $isQris ? 'QRIS (Statis)' : 'Tunai' }}
         @if($order->payment_status === 'paid')
             <span style="color:#3B6D11;"> — Lunas</span>
-        @elseif($order->payment_method === 'qris')
-            <span> — Menunggu Pembayaran</span>
-        @elseif($order->payment_method === 'cash')
+        @elseif($isPendingQris)
+            <span> — Menunggu konfirmasi kasir</span>
+        @elseif($isUnpaidQris)
+            <span> — Belum dikonfirmasi</span>
+        @else
             <span> — Bayar ke kasir</span>
         @endif
     </div>
 
-    @if($order->payment_method === 'qris' && $order->payment_status === 'unpaid')
+    @if($awaitingQris)
     <div style="text-align:center;margin-bottom:12px;">
-        <p style="color:#6B7280;font-size:13px;margin-bottom:12px;">Selesaikan pembayaran agar pesanan diproses.</p>
-        <a href="{{ route('menu.order.pay', [$table->slug, $order->order_number]) }}"
-           style="display:block;width:100%;background:#FF8C42;color:#FFF3E0;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;text-align:center;cursor:pointer;text-decoration:none;">
-            Bayar Sekarang
-        </a>
+        @php $qrisPath = setting('qris_image'); @endphp
+        @if($qrisPath)
+            <img src="{{ \App\Services\CloudinaryService::getImageUrl($qrisPath) }}" alt="QRIS Statis" style="width:220px;max-width:100%;border:1px solid #E5E0D8;border-radius:12px;padding:8px;background:#fff;margin-bottom:10px;">
+        @else
+            <div style="border:1.5px dashed #E5E0D8;border-radius:12px;padding:20px;margin-bottom:10px;color:#6B7280;font-size:13px;">
+                QRIS belum tersedia. Hubungi kasir untuk informasi QR warung.
+            </div>
+        @endif
+        <p style="color:#6B7280;font-size:13px;margin-bottom:12px;">Scan QRIS di atas, unggah bukti pembayaran, lalu tunggu konfirmasi kasir.</p>
 
-        <form action="{{ route('menu.order.check-payment', [$table->slug, $order->order_number]) }}" method="POST" style="margin-top:10px;">
+        @if($isUnpaidQris)
+        <form action="{{ route('menu.order.check-payment', [$table->slug, $order->order_number]) }}" method="POST" enctype="multipart/form-data">
             @csrf
-            <button type="submit" id="btnCekBayar"
-                style="display:block;width:100%;background:#6D4C41;color:#FFF3E0;border:none;border-radius:14px;padding:13px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;text-decoration:none;">
-                Cek Pembayaran
+            <input type="file" name="payment_proof" accept="image/*" required
+                style="display:block;width:100%;margin-bottom:10px;padding:10px;border:1.5px dashed #E5E0D8;border-radius:12px;background:#FFF3E0;color:#6B7280;font-size:12px;">
+            <button type="submit"
+                style="display:block;width:100%;background:#6D4C41;color:#FFF3E0;border:none;border-radius:14px;padding:13px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;">
+                Kirim Bukti Pembayaran
             </button>
         </form>
+        @else
+        <div style="background:#FEF3C7;border-radius:12px;padding:12px;color:#92400E;font-size:13px;font-weight:600;">
+            Menunggu konfirmasi kasir...
+        </div>
+        @if($order->payment_proof_path)
+        <a href="{{ \App\Services\CloudinaryService::getImageUrl($order->payment_proof_path) }}" target="_blank" rel="noopener"
+            style="display:inline-block;margin-top:8px;color:#6D4C41;font-size:12px;font-weight:600;">
+            Lihat bukti yang dikirim
+        </a>
+        @endif
+        @endif
 
         <form action="{{ route('menu.order.cancel', [$table->slug, $order->order_number]) }}" method="POST" onsubmit="return confirm('Batalkan pesanan #{{ $order->order_number }}?')" style="margin-top:10px;">
             @csrf
             <button type="submit"
-                style="display:block;width:100%;background:transparent;color:#6B7280;border:1.5px solid #E5E0D8;border-radius:14px;padding:13px;font-size:14px;font-weight:600;text-align:center;cursor:pointer;text-decoration:none;">
+                style="display:block;width:100%;background:transparent;color:#6B7280;border:1.5px solid #E5E0D8;border-radius:14px;padding:13px;font-size:14px;font-weight:600;text-align:center;cursor:pointer;">
                 Batalkan Pesanan
             </button>
         </form>
@@ -192,70 +221,18 @@
 </div>
 
 <script>
-const ORDER_NUMBER = '{{ $order->order_number }}';
-
 document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-        if (window.Echo) {
-            console.log('[Echo] Subscribing to order.' + ORDER_NUMBER);
-
-            window.Echo.channel('order.' + ORDER_NUMBER)
-                .listen('OrderStatusUpdated', (e) => {
-                    console.log('[Echo] OrderStatusUpdated:', e);
-                    window.location.reload();
-                });
-
-            window.Echo.channel('order-' + ORDER_NUMBER)
-                .listen('.payment.updated', (e) => {
-                    console.log('[Echo] PaymentStatusUpdated:', e);
-                    if (e.status === 'paid') {
-                        window.location.reload();
-                    }
-                });
-        } else {
-            console.warn('[Echo] Not ready, retrying in 1s');
-            setTimeout(() => {
-                if (window.Echo) {
-                    window.Echo.channel('order.' + ORDER_NUMBER)
-                        .listen('OrderStatusUpdated', () => window.location.reload());
-
-                    window.Echo.channel('order-' + ORDER_NUMBER)
-                        .listen('.payment.updated', (e) => {
-                            if (e.status === 'paid') window.location.reload();
-                        });
-                }
-            }, 1000);
+    const listen = (retries = 5) => {
+        if (!window.Echo) {
+            if (retries > 0) setTimeout(() => listen(retries - 1), 1000);
+            return;
         }
-    }, 500);
-});
 
-document.addEventListener('alpine:init', () => {
-    Alpine.data('paymentWatcher', () => ({
-        orderNumber: ORDER_NUMBER,
-        isUnpaidQris: {{ $order->payment_method === 'qris' && $order->payment_status === 'unpaid' ? 'true' : 'false' }},
+        window.Echo.channel('order.{{ $order->order_number }}')
+            .listen('OrderStatusUpdated', () => window.location.reload());
+    };
 
-        init() {
-            if (!this.isUnpaidQris) return;
-
-            // Fallback: polling cerdas (2s, 5s, 10s) — query Midtrans API langsung
-            const checkPayment = (delay) => {
-                setTimeout(() => {
-                    fetch('{{ route('menu.order.check-payment', [$table->slug, $order->order_number]) }}', {
-                        method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
-                    })
-                        .then(r => r.json())
-                        .then(d => {
-                            if (d.payment_status === 'paid') window.location.reload();
-                        })
-                        .catch(() => {});
-                }, delay);
-            };
-            checkPayment(2000);
-            checkPayment(5000);
-            checkPayment(10000);
-        },
-    }));
+    listen();
 });
 </script>
 

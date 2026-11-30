@@ -27,7 +27,8 @@ class MenuController extends Controller
 
         $unpaidOrder = Order::where('table_id', $table->id)
             ->where('payment_method', 'qris')
-            ->where('payment_status', 'unpaid')
+            ->whereIn('payment_status', ['unpaid', 'pending'])
+            ->latest()
             ->first();
 
         return view('menu.index', compact('table', 'categories', 'packages', 'unpaidOrder'));
@@ -39,7 +40,8 @@ class MenuController extends Controller
 
         $unpaidOrder = Order::where('table_id', $table->id)
             ->where('payment_method', 'qris')
-            ->where('payment_status', 'unpaid')
+            ->whereIn('payment_status', ['unpaid', 'pending'])
+            ->latest()
             ->first();
 
         return view('menu.checkout', compact('table', 'unpaidOrder'));

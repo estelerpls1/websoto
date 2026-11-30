@@ -11,7 +11,6 @@ use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Kasir\KasirOrderController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,14 +24,9 @@ Route::prefix('menu/{table:slug}')->name('menu.')->group(function () {
     Route::get('/checkout', [MenuController::class, 'checkout'])->name('checkout');
     Route::post('/order', [OrderController::class, 'store'])->name('order.store')->middleware('throttle:10,1');
     Route::get('/order/{orderNumber}', [OrderController::class, 'status'])->name('order.status');
-    Route::get('/order/{orderNumber}/pay', [OrderController::class, 'retryPayment'])->name('order.pay');
     Route::post('/order/{orderNumber}/cancel', [OrderController::class, 'cancelOrder'])->name('order.cancel');
     Route::post('/order/{orderNumber}/check-payment', [OrderController::class, 'checkPayment'])->name('order.check-payment');
 });
-
-// Midtrans Callback
-Route::post('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
-Route::get('/payment/finish', [PaymentController::class, 'finish'])->name('payment.finish');
 
 // Kasir Dashboard
 Route::middleware(['auth', 'role:cashier,admin'])->prefix('kasir')->name('kasir.')->group(function () {

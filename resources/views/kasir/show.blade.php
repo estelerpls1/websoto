@@ -13,7 +13,7 @@
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium
                         {{ $order->payment_status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $order->payment_status === 'paid' ? 'bg-green-500' : 'bg-yellow-500' }}"></span>
-                        {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum Bayar' }}
+                        {{ $order->payment_status === 'paid' ? 'Lunas' : ($order->payment_status === 'pending' ? 'Menunggu verifikasi' : 'Belum Bayar') }}
                     </span>
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>
@@ -59,6 +59,16 @@
                 <div class="px-6 py-3 border-t border-gray-50 bg-gray-50/50">
                     <p class="text-xs text-gray-500 font-medium">Catatan</p>
                     <p class="text-sm text-gray-700 mt-0.5">{{ $order->notes }}</p>
+                </div>
+            @endif
+
+            @if ($order->payment_proof_path)
+                @php $proofUrl = \App\Services\CloudinaryService::getImageUrl($order->payment_proof_path); @endphp
+                <div class="px-6 py-4 border-t border-gray-50">
+                    <p class="text-xs text-gray-500 font-medium mb-2">Bukti Pembayaran</p>
+                    <a href="{{ $proofUrl }}" target="_blank" rel="noopener">
+                        <img src="{{ $proofUrl }}" alt="Bukti Pembayaran" class="max-h-64 w-full object-contain rounded-lg border border-gray-200">
+                    </a>
                 </div>
             @endif
 

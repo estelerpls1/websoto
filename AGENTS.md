@@ -26,7 +26,7 @@ php artisan serve                 # Laravel dev server (separate terminal)
 - **SQLite** by default (switch to MySQL via `.env`)
 - **Session/Cache/Queue**: all database-backed
 - **Realtime**: Laravel Reverb with Pusher protocol
-- **Payments**: Midtrans Snap (QRIS, Transfer Bank, Tunai)
+- **Payments**: Tunai & QRIS statis (diverifikasi manual kasir, tanpa payment gateway)
 - **QR codes**: SVG format (no Imagick/GD needed)
 
 ## Key paths
@@ -49,7 +49,7 @@ composer test                     # config:clear + php artisan test
 
 - PHPUnit 12, SQLite in-memory for tests
 - Feature tests use `RefreshDatabase`
-- 25 tests pass
+- 26 tests pass
 
 ## Models
 
@@ -82,19 +82,18 @@ composer test                     # config:clear + php artisan test
 - PHP 8 attributes (`#[Fillable]`, `#[Hidden]`) on models
 - `CheckRole` middleware (`role:` alias) guards admin/kasir routes
 - Order numbers: random letter + dash + 3-digit number (e.g. `A-042`)
-- Midtrans config in `config/midtrans.php`
 - QR codes stored as SVG in `storage/app/public/qrcodes/`
 - Rate limiting: 10 order requests/min per IP
 
 ## Payment flow
 
-- QRIS: order dibuat tanpa broadcast ke kasir. Notif `NewOrderReceived` dikirim **hanya** setelah callback Midtrans sukses (`payment_status = paid`). Order QRIS unpaid tidak muncul di board kasir.
-- Cash: broadcast `NewOrderReceived` langsung saat order dibuat.
-- Midtrans callback menyimpan `transaction_id`, `payment_type`, `transaction_time` ke kolom terpisah di `orders`.
+- Tunai: order dibuat dan langsung broadcast `NewOrderReceived`; kasir menandai lunas saat pembayaran diterima.
+- QRIS statis: gambar QR diambil dari setting `qris_image`. Order dibuat dengan `payment_status = unpaid` tanpa broadcast. Setelah pelanggan mengunggah bukti pembayaran, status jadi `pending`, bukti disimpan di `payment_proof_path` (Cloudinary `websoto/payment-proofs`), `NewOrderReceived` dikirim ke kasir, dan kasir menandai lunas lewat `kasir.orders.mark-paid` setelah melihat bukti di halaman detail.
+- `payment_status`: `unpaid` → `pending` (menunggu verifikasi kasir) → `paid`. Tidak ada callback/snAP/gateway.
+- `ExpireStaleOrders` hanya membatalkan QRIS `unpaid` yang sudah lebih dari 30 menit.
 
 ## Services
 
-- `MidtransService` — create Snap transaction, handle callback
 - `QrCodeService` — generate SVG QR codes via `simplesoftwareio/simple-qrcode`
 - `Storage::disk('public')` for file uploads — use symlink (`php artisan storage:link`)
 
@@ -111,6 +110,7 @@ composer test                     # config:clear + php artisan test
 | `jam_operasional` | Operating hours |
 | `nomor_wa` | WhatsApp number (digits only, with country code, e.g. `62812...`) |
 | `logo` | Logo image path |
+| `qris_image` | Static QRIS image path (uploaded via `/admin/settings`) |
 
 ## Pages with WhatsApp floating button
 
